@@ -404,8 +404,11 @@ function ReaderClientInner({
     requestAnimationFrame(() => {
       lastScrollY.current = window.scrollY;
       setIsScrollingDown(false);
-      overscrollNavigating.current = false;
     });
+    // New content is in place and scroll restored: unlock overscroll and fade back in.
+    // Not inside rAF, which is throttled in background/embedded webviews.
+    overscrollNavigating.current = false;
+    setChapterFade(false);
   }, [slug, activeChapterIdx, paragraphs, activeChapterContentUrl]);
 
   useEffect(() => {
@@ -664,12 +667,15 @@ function ReaderClientInner({
         setIsScrollingDown(false);
       }
 
+      // Quantize progress to 5% steps so React bails out of most touchmove
+      // state updates instead of re-rendering the whole reader every frame.
+      const quantize = (v: number) => Math.round(Math.min(v, 1) * 20) / 20;
       if (delta > 8 && touchedBottomDuringGesture.current) {
         setOverscrollDir("down");
-        setOverscrollDelta(Math.min(delta / OVERSCROLL_THRESHOLD, 1));
+        setOverscrollDelta(quantize(delta / OVERSCROLL_THRESHOLD));
       } else if (delta < -8 && touchedTopDuringGesture.current) {
         setOverscrollDir("up");
-        setOverscrollDelta(Math.min(Math.abs(delta) / OVERSCROLL_THRESHOLD, 1));
+        setOverscrollDelta(quantize(Math.abs(delta) / OVERSCROLL_THRESHOLD));
       } else {
         setOverscrollDelta(0);
         setOverscrollDir(null);
@@ -681,14 +687,19 @@ function ReaderClientInner({
 
       const delta = touchStartY.current - touchEndY.current;
 
+      // Keep the shell faded until the new chapter has rendered and its scroll
+      // is restored (the layout effect clears chapterFade), so the content swap
+      // and scroll reset are never visible. Safety timer covers a failed load.
+      const navigateFaded = (go: () => void) => {
+        overscrollNavigating.current = true;
+        setChapterFade(true);
+        setTimeout(go, 150);
+        setTimeout(() => { setChapterFade(false); overscrollNavigating.current = false; }, 2000);
+      };
       if (!overscrollNavigating.current && delta > OVERSCROLL_THRESHOLD && touchedBottomDuringGesture.current && hasNext) {
-        overscrollNavigating.current = true;
-        setChapterFade(true);
-        setTimeout(() => { navRef.current.goNext(); setChapterFade(false); }, 120);
+        navigateFaded(() => navRef.current.goNext());
       } else if (!overscrollNavigating.current && delta < -OVERSCROLL_THRESHOLD && touchedTopDuringGesture.current && hasPrev) {
-        overscrollNavigating.current = true;
-        setChapterFade(true);
-        setTimeout(() => { navRef.current.goPrev(); setChapterFade(false); }, 120);
+        navigateFaded(() => navRef.current.goPrev());
       }
 
       touchStartY.current = 0;
