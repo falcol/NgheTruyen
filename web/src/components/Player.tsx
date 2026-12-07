@@ -125,7 +125,7 @@ export default function Player({
   return (
     <>
       {/* Floating player bar */}
-      <div className={`fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-2xl glass-panel rounded-2xl z-40 transition-all duration-500 ease-out ${barHidden ? "translate-y-32 opacity-0 md:translate-y-0 md:opacity-100" : "translate-y-0 opacity-100"}`}>
+      <div className={`fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-xl rounded-2xl z-40 transition-all duration-500 ease-out ${barHidden ? "translate-y-32 opacity-0 md:translate-y-0 md:opacity-100" : "translate-y-0 opacity-100"}`}>
         {playing && (
           <div className="absolute top-0 left-0 right-0 h-1 bg-[var(--color-border)] rounded-t-2xl overflow-hidden">
             <div
@@ -135,7 +135,7 @@ export default function Player({
           </div>
         )}
 
-        <div className="flex items-center justify-between px-5 py-3">
+        <div className="flex items-center justify-between px-4 py-2">
           <div className="flex items-center gap-3">
             {!playing && onPlayFromHere && (
               <button
@@ -170,7 +170,7 @@ export default function Player({
                     : onPlay
               }
               disabled={loading}
-              className="w-14 h-14 rounded-full bg-[var(--color-accent)] text-black flex items-center justify-center disabled:opacity-50 active:scale-95 transition-transform duration-200"
+              className="w-12 h-12 rounded-full bg-[var(--color-accent)] text-black flex items-center justify-center disabled:opacity-50 active:scale-95 transition-transform duration-200"
               aria-label={playing && !paused ? "Tạm dừng" : "Phát"}
             >
               {loading ? (

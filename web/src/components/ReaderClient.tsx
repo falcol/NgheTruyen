@@ -772,12 +772,20 @@ function ReaderClientInner({
         />
       </div>
       <div className={`sticky top-0 z-40 bg-[var(--color-surface)] border-b border-[var(--color-border)] smart-header ${isScrollingDown && !pickerOpen ? "-translate-y-full" : "translate-y-0"}`}>
-        <div className="max-w-[40rem] mx-auto px-4 md:px-6 py-4">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex-1">
-              <p className="text-[10px] md:text-xs reader-accent opacity-80 font-bold tracking-widest uppercase mb-1 break-words leading-snug">{storyTitle}</p>
-              <h1 className="text-lg md:text-xl font-extrabold break-words leading-snug">{activeTitle}</h1>
+        <div className="max-w-[40rem] mx-auto px-4 md:px-6 py-2 relative" ref={pickerContainerRef}>
+          <div className="flex items-center gap-2">
+            <div className="flex-1 min-w-0">
+              <p className="text-[10px] md:text-xs reader-accent opacity-80 font-bold tracking-widest uppercase mb-0.5 truncate leading-snug">{storyTitle}</p>
+              <h1 className="text-base md:text-xl font-extrabold truncate leading-snug" title={activeTitle}>{activeTitle}</h1>
             </div>
+            <button
+              onClick={() => { setPickerOpen((o) => !o); setFilter(""); setPickerExtraBefore(0); setPickerExtraAfter(0); }}
+              aria-label={`Chương ${activeChapterIdx + 1} trên ${totalChapters}, mở danh sách chương`}
+              className="shrink-0 text-xs font-medium px-3 min-h-[44px] rounded-full bg-black/20 border border-white/5 hover:bg-white/10 transition-colors flex items-center gap-1 cursor-pointer"
+            >
+              <span>{activeChapterIdx + 1} / {totalChapters}</span>
+              <CaretDown size={14} className={`transition-transform duration-200 ${pickerOpen ? "rotate-180" : ""}`} />
+            </button>
             <Link
               href={backHref ?? `/story/${slug}`}
               aria-label="Đóng và quay lại danh sách"
@@ -786,14 +794,6 @@ function ReaderClientInner({
               <X size={16} />
             </Link>
           </div>
-          <div className="mt-3 relative" ref={pickerContainerRef}>
-            <button
-              onClick={() => { setPickerOpen((o) => !o); setFilter(""); setPickerExtraBefore(0); setPickerExtraAfter(0); }}
-              className="text-xs font-medium px-3 py-1.5 min-h-[44px] rounded-full bg-black/20 border border-white/5 hover:bg-white/10 transition-colors flex items-center justify-between gap-1 cursor-pointer w-full"
-            >
-              <span>Chương {activeChapterIdx + 1} / {totalChapters}</span>
-              <CaretDown size={14} className={`transition-transform duration-200 ${pickerOpen ? "rotate-180" : ""}`} />
-            </button>
             {pickerOpen && (
               <>
                 <div className="fixed inset-0 top-16 bg-black/50 backdrop-blur-sm z-40" onClick={() => setPickerOpen(false)} />
@@ -870,7 +870,6 @@ function ReaderClientInner({
               </div>
               </>
             )}
-          </div>
         </div>
       </div>
 
@@ -912,7 +911,7 @@ function ReaderClientInner({
                 }}
                 onClick={() => handleParagraphClick(i)}
                 title={tts.playing ? "Phát từ đoạn này" : undefined}
-                className={`reader-paragraph ${tts.playing ? "cursor-pointer" : ""} ${i === 0 ? "drop-cap" : ""} ${
+                className={`reader-paragraph ${tts.playing ? "cursor-pointer" : ""} ${
                   tts.activeRange &&
                   i >= tts.activeRange.start &&
                   i <= tts.activeRange.end

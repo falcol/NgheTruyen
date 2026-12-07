@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ── App-shell design tokens (literary dark library) ──
-   Warm midnight navy base with sakura-rose accent.
+   Midnight navy base with electric-blue accent and aqua secondary (anime two-tone).
    Reader routes: `applyReaderThemeToDocument` overwrites
    --color-bg/-surface/-text/-text-muted/-accent/-accent-dim/-border
    via inline style on <html>. Reader themes keep working unchanged. */
@@ -15,14 +15,16 @@
   --color-text-muted: #a7a7bd;
   --color-text-dim: #8e8ea6;
 
-  /* Sakura accent — AA contrast on midnight navy */
-  --color-accent: #e879a0;
-  --color-accent-strong: #c45a82;
-  --color-accent-dim: rgba(232, 121, 160, 0.14);
+  /* Electric blue accent — AA contrast on midnight navy */
+  --color-accent: #7c9cff;
+  --color-accent-strong: #5b7bf0;
+  --color-accent-dim: rgba(124, 156, 255, 0.14);
+  /* Aqua secondary for two-tone anime highlights */
+  --color-accent-2: #5eead4;
 
-  /* Warm reading lamp ambient */
-  --color-lamp: rgba(232, 121, 160, 0.06);
-  --color-lamp-strong: rgba(232, 121, 160, 0.12);
+  /* Cool ambient glow */
+  --color-lamp: rgba(124, 156, 255, 0.06);
+  --color-lamp-strong: rgba(124, 156, 255, 0.12);
 }
 
 :root {
@@ -41,10 +43,10 @@ html {
 body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  /* Warm ambient radial — reading lamp glow in the dark */
+  /* Cool ambient glow */
   background-image:
     radial-gradient(ellipse 80% 50% at 50% -10%, var(--color-lamp-strong), transparent),
-    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(120, 80, 180, 0.04), transparent);
+    radial-gradient(ellipse 60% 40% at 80% 100%, color-mix(in srgb, var(--color-accent-2) 6%, transparent), transparent);
 }
 
 /* ── Reader styles ─────────────────────────────────── */
@@ -96,19 +98,6 @@ a.reader-muted:hover { color: var(--color-accent); }
 .chapter-item {
   content-visibility: auto;
   contain-intrinsic-size: auto 52px;
-}
-
-/* Drop cap */
-.reader-paragraph.drop-cap::first-letter {
-  float: left;
-  font-size: 3.5em;
-  line-height: 0.85;
-  margin-right: 0.12em;
-  margin-top: 0.05em;
-  margin-bottom: -0.05em;
-  font-weight: 800;
-  color: var(--color-accent);
-  text-shadow: 0 1px 8px color-mix(in srgb, var(--color-accent) 22%, transparent);
 }
 
 /* ── Glassmorphism (TopNav + Player bar only) ─────── */
