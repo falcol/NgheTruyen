@@ -774,10 +774,7 @@ function ReaderClientInner({
       <div className={`sticky top-0 z-40 bg-[var(--color-surface)] border-b border-[var(--color-border)] smart-header ${isScrollingDown && !pickerOpen ? "-translate-y-full" : "translate-y-0"}`}>
         <div className="max-w-[40rem] mx-auto px-4 md:px-6 py-2 relative" ref={pickerContainerRef}>
           <div className="flex items-center gap-2">
-            <div className="flex-1 min-w-0">
-              <p className="text-[10px] md:text-xs reader-accent opacity-80 font-bold tracking-widest uppercase mb-0.5 truncate leading-snug">{storyTitle}</p>
-              <h1 className="text-base md:text-xl font-extrabold truncate leading-snug" title={activeTitle}>{activeTitle}</h1>
-            </div>
+            <p className="flex-1 min-w-0 text-[10px] md:text-xs reader-accent opacity-80 font-bold tracking-widest uppercase truncate leading-snug">{storyTitle}</p>
             <button
               onClick={() => { setPickerOpen((o) => !o); setFilter(""); setPickerExtraBefore(0); setPickerExtraAfter(0); }}
               aria-label={`Chương ${activeChapterIdx + 1} trên ${totalChapters}, mở danh sách chương`}
@@ -794,6 +791,8 @@ function ReaderClientInner({
               <X size={16} />
             </Link>
           </div>
+          {/* Full chapter title on its own row so long titles wrap instead of being cut */}
+          <h1 className="pb-1 text-base md:text-xl font-extrabold break-words leading-snug">{activeTitle}</h1>
             {pickerOpen && (
               <>
                 <div className="fixed inset-0 top-16 bg-black/50 backdrop-blur-sm z-40" onClick={() => setPickerOpen(false)} />
