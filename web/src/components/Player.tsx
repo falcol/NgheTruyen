@@ -18,7 +18,9 @@ import {
   X,
   CircleNotch,
   PlayCircle,
+  ArrowClockwise,
 } from "@/components/icons";
+import { hardRefreshChapterCache } from "@/lib/chapter-prefetch";
 import type { TTSVoice } from "@/lib/tts-voices";
 
 const MIN_RATE = 1;
@@ -94,6 +96,7 @@ export default function Player({
   hidden?: boolean;
 }) {
   const [showSettings, setShowSettings] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const {
     settings,
     setThemeId,
@@ -112,6 +115,13 @@ export default function Player({
   // sets `hidden` (scroll down) → the settings button slides away unreachable,
   // and the sheet can never be opened while TTS reads.
   const barHidden = hidden && !showSettings && !playing && !loading;
+
+  const handleHardRefresh = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    await hardRefreshChapterCache();
+    window.location.reload();
+  };
 
   useEffect(() => {
     if (!showSettings) return;
@@ -392,6 +402,28 @@ export default function Player({
                     </div>
                   </div>
                 </div>
+              </div>
+
+              <div>
+                <label className="text-xs text-[var(--color-text-muted)] block mb-3 font-semibold uppercase tracking-wider">
+                  Dữ liệu
+                </label>
+                <button
+                  type="button"
+                  onClick={handleHardRefresh}
+                  disabled={refreshing}
+                  className="px-4 py-2.5 min-h-[44px] inline-flex items-center justify-center gap-2 text-sm rounded-full transition-all duration-200 active:scale-95 bg-[var(--color-surface-2)] text-[var(--color-text)] border border-[var(--color-border)] hover:opacity-90 disabled:opacity-60"
+                >
+                  {refreshing ? (
+                    <CircleNotch size={16} className="animate-spin" />
+                  ) : (
+                    <ArrowClockwise size={16} />
+                  )}
+                  Làm mới dữ liệu (hard refresh)
+                </button>
+                <p className="mt-2 text-xs text-[var(--color-text-muted)]">
+                  Xóa nội dung chương đã lưu trên máy và tải lại trang. Dùng khi chương hiển thị cũ hoặc bị lặp.
+                </p>
               </div>
             </div>
           </div>

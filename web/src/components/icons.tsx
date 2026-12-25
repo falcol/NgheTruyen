@@ -20,4 +20,5 @@ export {
   CircleNotch,
   Clock,
   PlayCircle,
+  ArrowClockwise,
 } from "@phosphor-icons/react";

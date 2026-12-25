@@ -106,6 +106,37 @@ export function forgetChapterMemory(): void {
   inflight.clear();
 }
 
+/**
+ * Hard refresh: drop every cached chapter body (RAM + localStorage), then
+ * re-request the known URLs with `cache: "reload"` so the browser HTTP cache
+ * also stops serving the stale copy. Best-effort; never throws.
+ */
+export async function hardRefreshChapterCache(): Promise<void> {
+  const urls = new Set<string>(cache.keys());
+  const ls = browserStorage();
+  if (ls) {
+    for (const u of readOrder(ls)) urls.add(u);
+    try {
+      const stale: string[] = [];
+      for (let i = 0; i < ls.length; i++) {
+        const k = ls.key(i);
+        if (k?.startsWith(DURABLE_PREFIX)) {
+          stale.push(k);
+          urls.add(k.slice(DURABLE_PREFIX.length));
+        }
+      }
+      for (const k of stale) ls.removeItem(k);
+      ls.removeItem(DURABLE_ORDER_KEY);
+    } catch {
+      /* ignore storage errors */
+    }
+  }
+  forgetChapterMemory();
+  await Promise.allSettled(
+    [...urls].map((u) => fetch(u, { cache: "reload" })),
+  );
+}
+
 async function fetchPayload(url: string, signal?: AbortSignal): Promise<ChapterPayload> {
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
