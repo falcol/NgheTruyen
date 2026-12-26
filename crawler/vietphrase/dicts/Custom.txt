@@ -968,3 +968,4 @@
 你小看=ngươi xem nhẹ
 # 2026-10-13 manh-nhat l.79276 vp: 我的神魂+强度 tách lẻ giữ trật tự Trung (thần hồn của ta cường độ). Key 6 chữ đảo về đầu-tính từ Việt.
 我的神魂强度=cường độ thần hồn của ta
+小陆云=Tiểu Lục Vân
